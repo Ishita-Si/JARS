@@ -1,29 +1,26 @@
 "use client";
 
 import { useExecutionStore } from "@/store/useExecutionStore";
+import { Empty, Panel } from "@/components/VariableInspector";
 
 export default function CallStackView() {
-  const currentStep = useExecutionStore((s) => s.currentStep());
-  const stack = currentStep?.callStack ?? [];
-
+  const step = useExecutionStore((s) => s.currentStep());
+  const stack = step?.callStack ?? [];
+  const lines = step?.frames?.map((f) => f.line) ?? [];
   return (
-    <div className="bg-surface-2 border border-border-soft rounded-lg p-4 min-w-[150px] flex-1">
-      <div className="font-mono text-[0.62rem] uppercase tracking-wider text-ink-faint mb-2">Call Stack</div>
-      <div className="flex flex-col-reverse gap-1">
+    <Panel title={`Call stack${stack.length > 1 ? ` · depth ${stack.length}` : ""}`}>
+      <div className="flex flex-col-reverse gap-1 max-h-48 overflow-auto">
         {stack.map((frame, i) => (
           <div
             key={i}
-            className={`font-mono text-xs px-2 py-1 rounded-md border ${
-              i === stack.length - 1
-                ? "bg-indigo-soft border-indigo text-ink"
-                : "border-border-soft text-ink-dim"
-            }`}
+            className={`font-mono text-xs px-2 py-1 rounded-md border flex justify-between gap-2 ${i === stack.length - 1 ? "bg-indigo-soft border-indigo text-ink" : "border-border-soft text-ink-dim"}`}
           >
-            {frame}()
+            <span className="truncate">{frame.startsWith("<") ? frame : `${frame}()`}</span>
+            {lines[i] ? <span className="text-ink-faint text-[0.6rem]">L{lines[i]}</span> : null}
           </div>
         ))}
-        {stack.length === 0 && <div className="font-mono text-xs text-ink-faint">—</div>}
+        {stack.length === 0 && <Empty>—</Empty>}
       </div>
-    </div>
+    </Panel>
   );
 }

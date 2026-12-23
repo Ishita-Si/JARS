@@ -31,7 +31,7 @@ export default function AskJarsPanel() {
       setAnswer(result.answer);
     } catch (e) {
       if (e instanceof ApiError && e.status === 503) {
-        setError("AI insights aren't configured on this server yet — add ANTHROPIC_API_KEY to backend/.env.");
+        setError("AI insights aren't configured on this server yet — set ANTHROPIC_API_KEY or GEMINI_API_KEY in backend/.env and restart the backend.");
       } else {
         setError(e instanceof Error ? e.message : "Something went wrong.");
       }

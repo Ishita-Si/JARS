@@ -3,13 +3,18 @@
 import { useEffect, useState } from "react";
 import { useAuthStore } from "@/store/useAuthStore";
 import { useExecutionStore } from "@/store/useExecutionStore";
+import { LANGUAGES } from "@/lib/languages/registry";
+import type { LanguageId } from "@/lib/trace/types";
 import { api, SessionRecord } from "@/lib/api";
 
 export default function SessionsPanel({ onClose }: { onClose: () => void }) {
   const token = useAuthStore((s) => s.token);
   const code = useExecutionStore((s) => s.code);
   const setCode = useExecutionStore((s) => s.setCode);
-  const patterns = useExecutionStore((s) => s.patterns);
+  const language = useExecutionStore((s) => s.language);
+  const setLanguage = useExecutionStore((s) => s.setLanguage);
+  const analysis = useExecutionStore((s) => s.analysis);
+  const patterns = analysis?.patterns.map((p) => p.name) ?? [];
 
   const [sessions, setSessions] = useState<SessionRecord[]>([]);
   const [loading, setLoading] = useState(true);
@@ -35,7 +40,7 @@ export default function SessionsPanel({ onClose }: { onClose: () => void }) {
       const record = await api.saveSession(token, {
         title: title.trim(),
         code,
-        language: "javascript",
+        language,
         detected_patterns: patterns,
       });
       setSessions((prev) => [record, ...prev]);
@@ -107,6 +112,7 @@ export default function SessionsPanel({ onClose }: { onClose: () => void }) {
               <div className="flex items-center gap-1 shrink-0">
                 <button
                   onClick={() => {
+                    if (s.language in LANGUAGES) setLanguage(s.language as LanguageId);
                     setCode(s.code);
                     onClose();
                   }}
